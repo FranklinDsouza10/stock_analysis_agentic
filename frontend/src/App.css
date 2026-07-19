@@ -334,6 +334,48 @@ li:last-child {
   color: #ff7b72;
 }
 
+.moat-badge {
+  background: #0d1117;
+  border: 1px solid #238636;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.moat-badge span {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #3fb950;
+}
+
+.moat-badge .moat-label {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #8b949e;
+  margin-top: 0.25rem;
+}
+
+.score-tag {
+  background: #1c2333;
+  border: 1px solid #58a6ff;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: #58a6ff;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.error-inline {
+  color: #ff7b72;
+  background: #3d1f1f;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
 .financial-section {
   margin-bottom: 0.5rem;
   background: #0d1117;

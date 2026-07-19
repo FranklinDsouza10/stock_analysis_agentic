@@ -2,18 +2,10 @@ import yfinance as yf
 
 
 class StockDataProvider:
-    """Fetches and caches all yfinance data for a ticker in one shot."""
-
     def __init__(self, stock_name: str):
         self.stock_name = stock_name
         self._ticker = yf.Ticker(stock_name)
         self._info = None
-        self._news = None
-        self._recommendations = None
-        self._price_targets = None
-        self._balance_sheet = None
-        self._financials = None
-        self._cashflow = None
 
     def _fetch(self):
         if self._info is not None:
@@ -29,52 +21,55 @@ class StockDataProvider:
         return self._info
 
     def news(self) -> list:
-        if self._news is None:
-            self._fetch()
-            self._news = self._ticker.news or []
-        return self._news
+        self._fetch()
+        return self._ticker.news or []
 
     def recommendations(self):
-        if self._recommendations is None:
-            self._fetch()
-            try:
-                self._recommendations = self._ticker.recommendations
-            except Exception:
-                self._recommendations = None
-        return self._recommendations
+        self._fetch()
+        try:
+            return self._ticker.recommendations
+        except Exception:
+            return None
 
     def price_targets(self):
-        if self._price_targets is None:
-            self._fetch()
-            try:
-                self._price_targets = self._ticker.analyst_price_targets if hasattr(self._ticker, 'analyst_price_targets') else {}
-            except Exception:
-                self._price_targets = {}
-        return self._price_targets
+        self._fetch()
+        try:
+            return self._ticker.analyst_price_targets if hasattr(self._ticker, 'analyst_price_targets') else {}
+        except Exception:
+            return {}
 
-    def balance_sheet(self):
-        if self._balance_sheet is None:
-            self._fetch()
-            try:
-                self._balance_sheet = self._ticker.balance_sheet
-            except Exception:
-                self._balance_sheet = None
-        return self._balance_sheet
+    def financials(self, years=5):
+        self._fetch()
+        try:
+            df = self._ticker.financials
+            return df.iloc[:, :years] if df is not None and not df.empty else None
+        except Exception:
+            return None
 
-    def financials(self):
-        if self._financials is None:
-            self._fetch()
-            try:
-                self._financials = self._ticker.financials
-            except Exception:
-                self._financials = None
-        return self._financials
+    def balance_sheet(self, years=5):
+        self._fetch()
+        try:
+            df = self._ticker.balance_sheet
+            return df.iloc[:, :years] if df is not None and not df.empty else None
+        except Exception:
+            return None
 
-    def cashflow(self):
-        if self._cashflow is None:
-            self._fetch()
-            try:
-                self._cashflow = self._ticker.cashflow
-            except Exception:
-                self._cashflow = None
-        return self._cashflow
+    def cashflow(self, years=5):
+        self._fetch()
+        try:
+            df = self._ticker.cashflow
+            return df.iloc[:, :years] if df is not None and not df.empty else None
+        except Exception:
+            return None
+
+    def _financial_val(self, df, label, default=None):
+        if df is None:
+            return default
+        try:
+            if label in df.index:
+                row = df.loc[label]
+                vals = [float(v) for v in row if v is not None]
+                return vals if vals else default
+        except Exception:
+            pass
+        return default
